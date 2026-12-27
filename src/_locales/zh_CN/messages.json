@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Account Switcher - Multi Account & Session Manager",
+    "description": "Extension name shown in the browser and web store"
+  },
+  "extDescription": {
+    "message": "一键保存并切换多个网站账号。本地多账号会话管理扩展。",
+    "description": "Short extension description for the store and extensions page"
+  }
+}

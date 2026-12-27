@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Account Switcher - Multi Account & Session Manager",
+    "description": "Extension name shown in the browser and web store"
+  },
+  "extDescription": {
+    "message": "Simpan dan ganti banyak akun situs dalam satu klik. Pengelola sesi multi-akun lokal untuk ekstensi browser.",
+    "description": "Short extension description for the store and extensions page"
+  }
+}

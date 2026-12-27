@@ -1,7 +1,17 @@
 import { SessionData } from "@shared/types";
 import { handleError } from "@shared/utils/errorHandling";
+import { RateUsManager } from "./components/rateUsManager";
 import { ThemeManager, ThemeMode } from "./components/themeManager";
 import { ToastManager } from "./components/toastManager";
+import {
+  applyStaticTranslations,
+  getI18n,
+  LOCALE_LABELS,
+  t,
+  themeLabel,
+  tPlural,
+  translateError,
+} from "./i18n";
 import { PopupService } from "./services/popup.service";
 import { escapeHtml, getElementByIdSafe, querySelector } from "./utils/dom";
 
@@ -17,6 +27,8 @@ class PopupController {
   private static readonly FAVICON_FALLBACK = "../assets/img/account-switcher.png";
 
   private themeManager = new ThemeManager();
+  private i18n = getI18n();
+  private rateUsManager = new RateUsManager();
   private popupService = new PopupService();
   private isExtensionEnvironment = false;
   private initialized = false;
@@ -61,15 +73,16 @@ class PopupController {
   private settingsMenuBtn = getElementByIdSafe("settings-menu-btn");
   private settingsMenu = getElementByIdSafe("settings-menu");
   private importJsonInput = getElementByIdSafe<HTMLInputElement>("import-json-input");
+  private rateUsBtn = getElementByIdSafe("rate-us-btn");
 
   private static readonly MAX_IMPORT_FILE_SIZE = 25 * 1024 * 1024;
   private static readonly DELETE_ALL_CONFIRMATION = "DELETE ALL";
 
   private static readonly HELP_URLS: Record<string, string> = {
-    "getting-started": "https://ogisetiawan.github.io/account-switcher/#how-it-works",
-    faq: "https://ogisetiawan.github.io/account-switcher/#faq",
-    changelog: "https://ogisetiawan.github.io/account-switcher/#changelog",
-    privacy: "https://ogisetiawan.github.io/account-switcher/privacy-policy.html",
+    "getting-started": "https://www.qnr.web.id/labs/account-switcher/how-to-use",
+    faq: "https://www.qnr.web.id/labs/account-switcher/faq",
+    changelog: "https://www.qnr.web.id/labs/account-switcher/changelog",
+    privacy: "https://www.qnr.web.id/labs/account-switcher/privacy",
   };
 
   constructor() {
@@ -83,16 +96,21 @@ class PopupController {
   async initialize(): Promise<void> {
     try {
       this.hideAllModals();
+      await this.i18n.initialize();
+      applyStaticTranslations();
+      this.updateLanguageMenu();
       await this.themeManager.initialize();
+      await this.rateUsManager.initialize();
+      this.updateRateUsVisibility();
       this.updateThemeMenu();
-      await this.withLoading("Loading sessions...", async () => {
+      await this.withLoading(t("loadingSessions"), async () => {
         await this.popupService.initialize();
       });
       this.renderGrid();
       this.applyLanding();
     } catch (error) {
       console.error("PopupController initialization error:", error);
-      this.showToast(handleError(error, "PopupController.initialize"));
+      this.showToast(translateError(handleError(error, "PopupController.initialize")));
       this.renderGrid();
       this.applyLanding();
     }
@@ -238,6 +256,9 @@ class PopupController {
         case "set-theme":
           this.handleThemeChange(actionEl.dataset.theme);
           return;
+        case "set-language":
+          void this.handleLanguageChange(actionEl.dataset.locale);
+          return;
         case "import-json":
           this.openImportPicker();
           return;
@@ -250,6 +271,9 @@ class PopupController {
         case "open-help":
           event.preventDefault();
           this.openHelpLink(actionEl.dataset.help ?? "", (actionEl as HTMLAnchorElement).href);
+          return;
+        case "rate-us":
+          void this.handleRateUs();
           return;
       }
     }
@@ -301,10 +325,27 @@ class PopupController {
       await this.themeManager.setMode(value);
       this.updateThemeMenu();
       this.closeSettingsMenu();
-      this.showToast(`Theme set to ${value}`);
+      this.showToast(t("themeSetTo", { theme: themeLabel(value) }));
     } catch (error) {
       console.error("Set theme error:", error);
-      this.showToast("Unable to save theme preference");
+      this.showToast(t("themeSaveFailed"));
+    }
+  }
+
+  private async handleLanguageChange(value: string | undefined): Promise<void> {
+    if (!this.i18n.isLocale(value)) {
+      return;
+    }
+
+    try {
+      await this.i18n.setLocale(value);
+      applyStaticTranslations();
+      this.updateLanguageMenu();
+      this.refreshAfterChange();
+      this.showToast(t("languageSetTo", { language: LOCALE_LABELS[value] }));
+    } catch (error) {
+      console.error("Set language error:", error);
+      this.showToast(t("languageSaveFailed"));
     }
   }
 
@@ -312,6 +353,13 @@ class PopupController {
     const currentMode = this.themeManager.getMode();
     this.settingsMenu.querySelectorAll<HTMLElement>("[data-theme]").forEach((item) => {
       item.setAttribute("aria-checked", String(item.dataset.theme === currentMode));
+    });
+  }
+
+  private updateLanguageMenu(): void {
+    const currentLocale = this.i18n.getLocale();
+    this.settingsMenu.querySelectorAll<HTMLElement>("[data-locale]").forEach((item) => {
+      item.setAttribute("aria-checked", String(item.dataset.locale === currentLocale));
     });
   }
 
@@ -338,12 +386,12 @@ class PopupController {
     }
 
     if (file.size > PopupController.MAX_IMPORT_FILE_SIZE) {
-      this.showToast("Import failed: JSON file is larger than 25 MB");
+      this.showToast(t("importTooLarge"));
       return;
     }
 
     try {
-      const result = await this.withLoading("Importing sessions...", async () => {
+      const result = await this.withLoading(t("importingSessions"), async () => {
         const text = await file.text();
         const parsed: unknown = JSON.parse(text);
         return this.popupService.importBackup(parsed);
@@ -351,16 +399,16 @@ class PopupController {
 
       this.refreshAfterChange();
       if (result.importedSessions === 0) {
-        this.showToast(`Nothing imported. ${result.skippedSessions} duplicate session(s) skipped.`);
+        this.showToast(t("importNothing", { count: result.skippedSessions }));
         return;
       }
 
       this.showToast(
-        `Imported ${result.importedSessions} session(s) from ${result.importedWebsites} website(s).`
+        t("importSuccess", { sessions: result.importedSessions, websites: result.importedWebsites })
       );
     } catch (error) {
       console.error("Import backup error:", error);
-      this.showToast(handleError(error, "import backup"));
+      this.showToast(translateError(handleError(error, "import backup")));
     } finally {
       this.importJsonInput.value = "";
     }
@@ -382,10 +430,10 @@ class PopupController {
       anchor.click();
       anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      this.showToast(`Exported ${backup.websites.length} website(s). Keep this backup secure.`);
+      this.showToast(t("exportSuccess", { count: backup.websites.length }));
     } catch (error) {
       console.error("Export backup error:", error);
-      this.showToast(handleError(error, "export backup"));
+      this.showToast(translateError(handleError(error, "export backup")));
     }
   }
 
@@ -394,7 +442,7 @@ class PopupController {
 
     const state = this.popupService.getState();
     if (state.sessions.length === 0) {
-      this.showToast("No saved websites or sessions to delete");
+      this.showToast(t("noDataToDelete"));
       return;
     }
 
@@ -406,10 +454,12 @@ class PopupController {
     this.deleteTargetDomain = "";
     this.deleteSessionId = "";
     this.deleteAllWebsites = true;
-    modalTitle.textContent = "Delete All Websites & Sessions";
-    modalMessage.innerHTML =
-      `Are you sure you want to permanently delete all <span class="text-emphasis">${websiteCount} website(s)</span> and <span class="text-emphasis">${state.sessions.length} session(s)</span>? This action cannot be undone.`;
-    confirmBtn.querySelector("span:last-child")!.textContent = "Delete Everything";
+    modalTitle.textContent = t("deleteAllTitle");
+    modalMessage.textContent = t("deleteAllMessage", {
+      websites: websiteCount,
+      sessions: state.sessions.length,
+    });
+    confirmBtn.querySelector("span:last-child")!.textContent = t("deleteEverything");
     this.configureDeleteConfirmation(true);
     this.show(this.deleteModal);
     this.deleteConfirmationInput.focus();
@@ -439,7 +489,7 @@ class PopupController {
       window.open(url, "_blank", "noopener,noreferrer");
     } catch (error) {
       console.error("Open help link error:", error);
-      this.showToast("Unable to open help page");
+      this.showToast(t("unableToOpenHelp"));
     }
   }
 
@@ -480,7 +530,7 @@ class PopupController {
 
     if (entries.length === 0) {
       this.siteGrid.innerHTML = this.renderEmptyState(
-        this.searchQuery ? "No websites match your search." : "No saved sessions yet. Open a website and press Save."
+        this.searchQuery ? t("noSearchResults") : t("emptySessionsHint")
       );
       return;
     }
@@ -497,13 +547,13 @@ class PopupController {
         <article class="site-tile">
           <button type="button"
             class="site-button focus-ring ${isCurrent ? "active" : ""}"
-            title="${safeDomain}" aria-label="View sessions for ${safeDomain}" data-site="${safeDomain}">
+            title="${safeDomain}" aria-label="${escapeHtml(t("viewSessionsFor", { domain: entry.domain }))}" data-site="${safeDomain}">
             <img alt="${safeDomain}" loading="lazy" decoding="async" />
             ${badge}
           </button>
           <div class="site-tile__label-row">
             <span class="site-tile__label" title="${safeDomain}">${safeDomain.length > 11 ? safeDomain.slice(0, 11) + ".." : safeDomain}</span>
-            <span class="site-delete-icon" data-action="delete-domain" data-site="${safeDomain}" title="Delete all sessions for ${safeDomain}">
+            <span class="site-delete-icon" data-action="delete-domain" data-site="${safeDomain}" title="${escapeHtml(t("deleteAllSessionsFor", { domain: entry.domain }))}">
               <span class="material-symbols-rounded" aria-hidden="true">delete</span>
             </span>
           </div>
@@ -538,18 +588,19 @@ class PopupController {
     this.detailSiteName.textContent = domain.length > 14 ? domain.slice(0, 14) + ".." : domain;
     this.detailSiteName.title = domain;
     this.detailSiteTitle.textContent = domain;
+    getElementByIdSafe("sessions-heading").textContent = t("savedSessionsFor", { domain });
 
     const state = this.popupService.getState();
     const sessions = state.sessions.filter((s) => s.domain === domain);
     const activeId = state.activeSessions[domain];
 
-    this.sessionCount.textContent = `${sessions.length} session${sessions.length !== 1 ? "s" : ""}`;
+    this.sessionCount.textContent = tPlural("sessionCount", sessions.length);
 
     if (sessions.length === 0) {
       this.sessionsList.innerHTML = `
         <li class="session-empty">
           <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
-          <p>No saved sessions for this website</p>
+          <p>${escapeHtml(t("noSessionsForWebsite"))}</p>
         </li>`;
       return;
     }
@@ -563,24 +614,24 @@ class PopupController {
     return `
       <li role="listitem">
         <article class="session-item ${isActive ? "active" : ""}"
-          title="Switch to this account" data-action="switch-session" data-session-id="${session.id}">
+          title="${escapeHtml(t("switchToAccount"))}" data-action="switch-session" data-session-id="${session.id}">
           <div class="session-item__body">
             <span class="material-symbols-rounded session-item__icon" aria-hidden="true">account_circle</span>
             <div class="session-item__info">
               <h3 class="session-item__name">${safeName}</h3>
               <p class="session-item__meta">
-                <time datetime="${new Date(session.lastUsed).toISOString()}">Last used: ${this.formatLastUsed(session.lastUsed)}</time>
-                ${isActive ? "<span class=\"session-item__badge\">Active</span>" : ""}
+                <time datetime="${new Date(session.lastUsed).toISOString()}">${escapeHtml(t("lastUsed", { time: this.formatLastUsed(session.lastUsed) }))}</time>
+                ${isActive ? `<span class="session-item__badge">${escapeHtml(t("active"))}</span>` : ""}
               </p>
             </div>
           </div>
-          <nav class="session-item__actions" aria-label="Session actions">
+          <nav class="session-item__actions" aria-label="${escapeHtml(t("sessionActions"))}">
             <button type="button" class="icon-btn"
-              title="Rename" aria-label="Rename ${safeName}" data-action="edit-session" data-session-id="${session.id}">
+              title="${escapeHtml(t("rename"))}" aria-label="${escapeHtml(t("renameAria", { name: session.name }))}" data-action="edit-session" data-session-id="${session.id}">
               <span class="material-symbols-rounded" aria-hidden="true">edit</span>
             </button>
             <button type="button" class="icon-btn"
-              title="Delete" aria-label="Delete ${safeName}" data-action="delete-session" data-session-id="${session.id}">
+              title="${escapeHtml(t("delete"))}" aria-label="${escapeHtml(t("deleteAria", { name: session.name }))}" data-action="delete-session" data-session-id="${session.id}">
               <span class="material-symbols-rounded" aria-hidden="true">delete</span>
             </button>
           </nav>
@@ -605,20 +656,24 @@ class PopupController {
 
     const name = this.sessionNameInput.value.trim();
     if (!name) {
-      this.showFieldError(this.sessionNameInput, this.sessionNameError, "Please enter a session name");
+      this.showFieldError(this.sessionNameInput, this.sessionNameError, t("enterSessionName"));
       return;
     }
 
     try {
-      await this.withLoading("Saving session...", async () => {
+      await this.withLoading(t("savingSession"), async () => {
         await this.popupService.saveCurrentSession(name);
       });
       this.hide(this.saveModal);
       this.refreshAfterChange();
-      this.showToast(`Session "${name}" saved`);
+      this.showToast(t("sessionSaved", { name }));
     } catch (error) {
       console.error("Save session error:", error);
-      this.showFieldError(this.sessionNameInput, this.sessionNameError, handleError(error, "save session"));
+      this.showFieldError(
+        this.sessionNameInput,
+        this.sessionNameError,
+        translateError(handleError(error, "save session"))
+      );
     }
   }
 
@@ -626,14 +681,14 @@ class PopupController {
     if (!this.requireExtension()) return;
 
     try {
-      await this.withLoading("Clearing current session...", async () => {
+      await this.withLoading(t("clearingSession"), async () => {
         await this.popupService.createNewSession();
       });
       this.refreshAfterChange();
-      this.showToast("Session cleared. Log in with another account, then press Save.");
+      this.showToast(t("sessionCleared"));
     } catch (error) {
       console.error("Create new session error:", error);
-      this.showToast(handleError(error, "create new session"));
+      this.showToast(translateError(handleError(error, "create new session")));
     }
   }
 
@@ -641,14 +696,38 @@ class PopupController {
     if (!this.requireExtension()) return;
 
     try {
-      await this.withLoading("Switching session...", async () => {
+      await this.withLoading(t("switchingSession"), async () => {
         await this.popupService.switchToSession(sessionId);
       });
       this.refreshAfterChange();
-      this.showToast("Session switched");
+      await this.rateUsManager.recordSuccessfulSwitch();
+      this.updateRateUsVisibility();
+      this.showToast(t("sessionSwitched"));
     } catch (error) {
       console.error("Switch session error:", error);
-      this.showToast(handleError(error, "switch session"));
+      this.showToast(translateError(handleError(error, "switch session")));
+    }
+  }
+
+  private updateRateUsVisibility(): void {
+    this.rateUsBtn.classList.toggle("hidden", !this.rateUsManager.shouldShow());
+  }
+
+  private async handleRateUs(): Promise<void> {
+    const url = this.rateUsManager.getStoreUrl();
+
+    try {
+      if (this.isExtensionEnvironment && typeof chrome.tabs?.create === "function") {
+        await chrome.tabs.create({ url });
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      await this.rateUsManager.markClicked();
+      this.updateRateUsVisibility();
+    } catch (error) {
+      console.error("Open Chrome Web Store error:", error);
+      this.showToast(t("unableToOpenStore"));
     }
   }
 
@@ -657,7 +736,7 @@ class PopupController {
 
     const session = this.popupService.getSession(sessionId);
     if (!session) {
-      this.showToast("Session not found");
+      this.showToast(t("sessionNotFound"));
       return;
     }
 
@@ -674,7 +753,7 @@ class PopupController {
 
     const newName = this.renameInput.value.trim();
     if (!newName) {
-      this.showFieldError(this.renameInput, this.renameError, "Session name cannot be empty");
+      this.showFieldError(this.renameInput, this.renameError, t("sessionNameEmpty"));
       return;
     }
 
@@ -682,10 +761,10 @@ class PopupController {
       await this.popupService.renameSession(this.renameSessionId, newName);
       this.hide(this.renameModal);
       this.refreshAfterChange();
-      this.showToast("Session renamed");
+      this.showToast(t("sessionRenamed"));
     } catch (error) {
       console.error("Rename session error:", error);
-      this.showFieldError(this.renameInput, this.renameError, handleError(error, "rename session"));
+      this.showFieldError(this.renameInput, this.renameError, translateError(handleError(error, "rename session")));
     }
   }
 
@@ -694,7 +773,7 @@ class PopupController {
 
     const session = this.popupService.getSession(sessionId);
     if (!session) {
-      this.showToast("Session not found");
+      this.showToast(t("sessionNotFound"));
       return;
     }
 
@@ -705,10 +784,9 @@ class PopupController {
     const modalMessage = getElementByIdSafe("deleteModalMessage");
     const confirmBtn = getElementByIdSafe("confirmDeleteModal");
 
-    modalTitle.textContent = "Delete Session";
-    modalMessage.innerHTML =
-      `Are you sure you want to delete session <span class="text-emphasis">${escapeHtml(session.name)}</span>? This action cannot be undone.`;
-    confirmBtn.querySelector("span:last-child")!.textContent = "Delete";
+    modalTitle.textContent = t("deleteSession");
+    modalMessage.textContent = t("deleteSessionMessage", { name: session.name });
+    confirmBtn.querySelector("span:last-child")!.textContent = t("delete");
     this.configureDeleteConfirmation(false);
     this.show(this.deleteModal);
   }
@@ -723,10 +801,12 @@ class PopupController {
     const modalMessage = getElementByIdSafe("deleteModalMessage");
     const confirmBtn = getElementByIdSafe("confirmDeleteModal");
 
-    modalTitle.textContent = "Delete Website";
-    modalMessage.innerHTML =
-      `Are you sure you want to delete <span class="text-emphasis">${escapeHtml(domain)}</span> and all <span class="text-emphasis">${this.popupService.getState().sessions.filter((s) => s.domain === domain).length} session(s)</span>? This action cannot be undone.`;
-    confirmBtn.querySelector("span:last-child")!.textContent = "Delete Website";
+    modalTitle.textContent = t("deleteWebsite");
+    modalMessage.textContent = t("deleteWebsiteMessage", {
+      domain,
+      count: this.popupService.getState().sessions.filter((s) => s.domain === domain).length,
+    });
+    confirmBtn.querySelector("span:last-child")!.textContent = t("deleteWebsite");
     this.configureDeleteConfirmation(false);
     this.show(this.deleteModal);
   }
@@ -742,17 +822,17 @@ class PopupController {
 
       this.deleteAllWebsites = false;
       try {
-        await this.withLoading("Deleting all sessions...", async () => {
+        await this.withLoading(t("deletingAllSessions"), async () => {
           await this.popupService.deleteAllSessions();
         });
         this.hide(this.deleteModal);
         this.selectedDomain = "";
         this.showPage("main");
         this.refreshAfterChange();
-        this.showToast("All websites and sessions deleted");
+        this.showToast(t("allDeleted"));
       } catch (error) {
         console.error("Delete all sessions error:", error);
-        this.showToast(handleError(error, "delete all sessions"));
+        this.showToast(translateError(handleError(error, "delete all sessions")));
       }
       return;
     }
@@ -762,7 +842,7 @@ class PopupController {
       const domain = this.deleteTargetDomain;
       this.deleteTargetDomain = "";
       try {
-        await this.withLoading("Deleting sessions...", async () => {
+        await this.withLoading(t("deletingSessions"), async () => {
           await this.popupService.deleteSessionsByDomain(domain);
         });
         this.hide(this.deleteModal);
@@ -771,10 +851,10 @@ class PopupController {
           this.showPage("main");
         }
         this.refreshAfterChange();
-        this.showToast(`All sessions for ${domain} deleted`);
+        this.showToast(t("domainSessionsDeleted", { domain }));
       } catch (error) {
         console.error("Delete domain error:", error);
-        this.showToast(handleError(error, "delete domain"));
+        this.showToast(translateError(handleError(error, "delete domain")));
       }
       return;
     }
@@ -784,10 +864,10 @@ class PopupController {
       await this.popupService.deleteSession(this.deleteSessionId);
       this.hide(this.deleteModal);
       this.refreshAfterChange();
-      this.showToast("Session deleted");
+      this.showToast(t("sessionDeleted"));
     } catch (error) {
       console.error("Delete session error:", error);
-      this.showToast(handleError(error, "delete session"));
+      this.showToast(translateError(handleError(error, "delete session")));
     }
   }
 
@@ -828,14 +908,14 @@ class PopupController {
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffHours / 24);
 
-    if (diffDays > 0) return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
-    if (diffHours > 0) return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
-    return "Just now";
+    if (diffDays > 0) return tPlural("daysAgo", diffDays);
+    if (diffHours > 0) return tPlural("hoursAgo", diffHours);
+    return t("justNow");
   }
 
   private requireExtension(): boolean {
     if (!this.isExtensionEnvironment) {
-      this.showToast("This feature requires the extension to be installed in the browser");
+      this.showToast(t("extensionRequired"));
       return false;
     }
     return true;

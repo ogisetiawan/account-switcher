@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Chrome extension for switching between multiple account sessions">
+    <meta name="description" content="Save and switch multiple website accounts in one click. Local multi-account session manager for Browser Extensions.">
     <meta name="author" content="@ogisetiawan">
-    <meta name="web_author" content="ogisetiawan.github.io">
-    <title>Account Switcher - Chrome Extension</title>
+    <meta name="web_author" content="ogisetiawan.my.id">
+    <title>Account Switcher - Multi Account & Session Manager</title>
     <link rel="stylesheet" href="style.css" />
 </head>
 
@@ -15,16 +15,19 @@
     <main class="app__main" role="main">
         <div id="main-page" class="page">
             <header class="page-header" role="banner">
-                <h1 class="page-header__brand">
-                    <img src="../assets/img/account-switcher.png" alt="Account Switcher Logo" class="page-header__logo" />
-                    <span class="page-header__title">Account Switcher</span>
-                </h1>
+                <div class="page-header__brand">
+                    <img src="../assets/img/account-switcher.png" alt="Account Switcher Logo" class="page-header__logo" data-i18n-alt="logoAlt" />
+                    <div class="page-header__titles">
+                        <h1 class="page-header__title">Account Switcher</h1>
+                        <p class="page-header__subtitle" data-i18n="appSubtitle">Multi Account &amp; Session Manager</p>
+                    </div>
+                </div>
 
-                <nav class="page-header__nav" role="navigation" aria-label="Main actions">
-                    <button type="button" id="addBtn" class="icon-btn" title="Add session" aria-label="Add new session" data-action="add-session">
+                <nav class="page-header__nav" role="navigation" aria-label="Main actions" data-i18n-aria="mainActions">
+                    <button type="button" id="addBtn" class="icon-btn" title="Add session" aria-label="Add new session" data-action="add-session" data-i18n-title="addSession" data-i18n-aria="addSessionAria">
                         <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
                     </button>
-                    <button type="button" class="icon-btn" title="Save session" aria-label="Save current session" data-action="save-session">
+                    <button type="button" class="icon-btn" title="Save session" aria-label="Save current session" data-action="save-session" data-i18n-title="saveSession" data-i18n-aria="saveSessionAria">
                         <span class="material-symbols-rounded" aria-hidden="true">save</span>
                     </button>
                 </nav>
@@ -32,21 +35,21 @@
 
             <section class="search" role="search">
                 <div class="search__field">
-                    <label for="website-search" class="sr-only">Search for websites</label>
+                    <label for="website-search" class="sr-only" data-i18n="searchWebsites">Search for websites</label>
                     <span class="material-symbols-rounded search__icon" aria-hidden="true">search</span>
-                    <input id="website-search" type="search" class="search__input" placeholder="Find a website..." autocomplete="off" spellcheck="false" data-search="websites" />
+                    <input id="website-search" type="search" class="search__input" placeholder="Find a website..." autocomplete="off" spellcheck="false" data-search="websites" data-i18n-placeholder="searchPlaceholder" />
                 </div>
             </section>
 
             <section class="site-section" aria-labelledby="website-selection-heading">
-                <h2 id="website-selection-heading" class="sr-only">Select Website</h2>
-                <div class="site-grid" role="group" aria-label="Available websites"></div>
+                <h2 id="website-selection-heading" class="sr-only" data-i18n="selectWebsite">Select Website</h2>
+                <div class="site-grid" role="group" aria-label="Available websites" data-i18n-aria="availableWebsites"></div>
             </section>
         </div>
 
         <div id="detail-page" class="page hidden">
             <header class="page-header page-header--detail" role="banner">
-                <button type="button" class="icon-btn icon-btn--back" title="Back" aria-label="Back to main page" data-action="back-to-main">
+                <button type="button" class="icon-btn icon-btn--back" title="Back" aria-label="Back to main page" data-action="back-to-main" data-i18n-title="back" data-i18n-aria="backAria">
                     <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
                 </button>
 
@@ -55,11 +58,11 @@
                     <h1 id="detail-site-name" class="page-header__title">Sessions</h1>
                 </div>
 
-                <nav class="page-header__nav" role="navigation" aria-label="Main actions">
-                    <button type="button" class="icon-btn" title="Add session" aria-label="Add new session" data-action="add-session">
+                <nav class="page-header__nav" role="navigation" aria-label="Main actions" data-i18n-aria="mainActions">
+                    <button type="button" class="icon-btn" title="Add session" aria-label="Add new session" data-action="add-session" data-i18n-title="addSession" data-i18n-aria="addSessionAria">
                         <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
                     </button>
-                    <button type="button" class="icon-btn" title="Save session" aria-label="Save current session" data-action="save-session">
+                    <button type="button" class="icon-btn" title="Save session" aria-label="Save current session" data-action="save-session" data-i18n-title="saveSession" data-i18n-aria="saveSessionAria">
                         <span class="material-symbols-rounded" aria-hidden="true">save</span>
                     </button>
                 </nav>
@@ -85,72 +88,110 @@
     <footer class="footer" role="contentinfo">
         <div class="footer__actions">
             <div class="help-menu">
-                <button type="button" id="help-menu-btn" class="icon-btn" title="Help" aria-label="Help menu" aria-haspopup="menu" aria-expanded="false" data-action="toggle-help">
+                <button type="button" id="help-menu-btn" class="icon-btn" title="Help" aria-label="Help menu" aria-haspopup="menu" aria-expanded="false" data-action="toggle-help" data-i18n-title="help" data-i18n-aria="helpMenu">
                     <span class="material-symbols-rounded" aria-hidden="true">help_center</span>
                 </button>
-                <div id="help-menu" class="help-menu__dropdown hidden" role="menu" aria-label="Help">
-                    <a class="help-menu__item" role="menuitem" href="https://ogisetiawan.github.io/account-switcher/#how-it-works" data-action="open-help" data-help="getting-started">
+                <div id="help-menu" class="help-menu__dropdown hidden" role="menu" aria-label="Help" data-i18n-aria="help">
+                    <a class="help-menu__item" role="menuitem" href="https://www.qnr.web.id/labs/account-switcher/how-to-use" data-action="open-help" data-help="getting-started">
                         <span class="material-symbols-rounded" aria-hidden="true">rocket_launch</span>
-                        Getting Started
+                        <span data-i18n="gettingStarted">Getting Started</span>
                     </a>
-                    <a class="help-menu__item" role="menuitem" href="https://ogisetiawan.github.io/account-switcher/#faq" data-action="open-help" data-help="faq">
+                    <a class="help-menu__item" role="menuitem" href="https://www.qnr.web.id/labs/account-switcher/faq" data-action="open-help" data-help="faq">
                         <span class="material-symbols-rounded" aria-hidden="true">quiz</span>
-                        FAQ
+                        <span data-i18n="faq">FAQ</span>
                     </a>
-                    <a class="help-menu__item" role="menuitem" href="https://ogisetiawan.github.io/account-switcher/#changelog" data-action="open-help" data-help="changelog">
+                    <a class="help-menu__item" role="menuitem" href="https://www.qnr.web.id/labs/account-switcher/changelog" data-action="open-help" data-help="changelog">
                         <span class="material-symbols-rounded" aria-hidden="true">history</span>
-                        Changelog
+                        <span data-i18n="changelog">Changelog</span>
                     </a>
-                    <a class="help-menu__item" role="menuitem" href="https://ogisetiawan.github.io/account-switcher/privacy-policy.html" data-action="open-help" data-help="privacy">
+                    <a class="help-menu__item" role="menuitem" href="https://www.qnr.web.id/labs/account-switcher/privacy" data-action="open-help" data-help="privacy">
                         <span class="material-symbols-rounded" aria-hidden="true">policy</span>
-                        Privacy Policy
+                        <span data-i18n="privacyPolicy">Privacy Policy</span>
                     </a>
                 </div>
             </div>
             <div class="settings-menu">
-                <button type="button" id="settings-menu-btn" class="icon-btn" title="Settings" aria-label="Settings menu" aria-haspopup="menu" aria-expanded="false" data-action="toggle-settings">
+                <button type="button" id="settings-menu-btn" class="icon-btn" title="Settings" aria-label="Settings menu" aria-haspopup="menu" aria-expanded="false" data-action="toggle-settings" data-i18n-title="settings" data-i18n-aria="settingsMenu">
                     <span class="material-symbols-rounded" aria-hidden="true">settings</span>
                 </button>
-                <div id="settings-menu" class="settings-menu__dropdown hidden" role="menu" aria-label="Settings">
-                    <p class="settings-menu__label">Theme</p>
-                    <button type="button" class="settings-menu__item settings-menu__theme" role="menuitemradio" aria-checked="false" data-action="set-theme" data-theme="light">
+                <div id="settings-menu" class="settings-menu__dropdown hidden" role="menu" aria-label="Settings" data-i18n-aria="settings">
+                    <p class="settings-menu__label" data-i18n="theme">Theme</p>
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__theme" role="menuitemradio" aria-checked="false" data-action="set-theme" data-theme="light">
                         <span class="material-symbols-rounded" aria-hidden="true">light_mode</span>
-                        <span>Light</span>
+                        <span data-i18n="themeLight">Light</span>
                         <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
                     </button>
-                    <button type="button" class="settings-menu__item settings-menu__theme" role="menuitemradio" aria-checked="false" data-action="set-theme" data-theme="dark">
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__theme" role="menuitemradio" aria-checked="false" data-action="set-theme" data-theme="dark">
                         <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
-                        <span>Dark</span>
+                        <span data-i18n="themeDark">Dark</span>
                         <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
                     </button>
-                    <button type="button" class="settings-menu__item settings-menu__theme" role="menuitemradio" aria-checked="true" data-action="set-theme" data-theme="system">
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__theme" role="menuitemradio" aria-checked="true" data-action="set-theme" data-theme="system">
                         <span class="material-symbols-rounded" aria-hidden="true">desktop_windows</span>
-                        <span>System</span>
+                        <span data-i18n="themeSystem">System</span>
+                        <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
+                    </button>
+                    <div class="settings-menu__separator" role="separator"></div>
+                    <p class="settings-menu__label" data-i18n="language">Language</p>
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__lang" role="menuitemradio" aria-checked="true" data-action="set-language" data-locale="en">
+                        <span class="material-symbols-rounded" aria-hidden="true">translate</span>
+                        <span>English</span>
+                        <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
+                    </button>
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__lang" role="menuitemradio" aria-checked="false" data-action="set-language" data-locale="id">
+                        <span class="material-symbols-rounded" aria-hidden="true">translate</span>
+                        <span>Indonesia</span>
+                        <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
+                    </button>
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__lang" role="menuitemradio" aria-checked="false" data-action="set-language" data-locale="zh_CN">
+                        <span class="material-symbols-rounded" aria-hidden="true">translate</span>
+                        <span>简体中文</span>
+                        <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
+                    </button>
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__lang" role="menuitemradio" aria-checked="false" data-action="set-language" data-locale="ru">
+                        <span class="material-symbols-rounded" aria-hidden="true">translate</span>
+                        <span>Русский</span>
+                        <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
+                    </button>
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__lang" role="menuitemradio" aria-checked="false" data-action="set-language" data-locale="es">
+                        <span class="material-symbols-rounded" aria-hidden="true">translate</span>
+                        <span>Español</span>
+                        <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
+                    </button>
+                    <button type="button" class="settings-menu__item settings-menu__choice settings-menu__lang" role="menuitemradio" aria-checked="false" data-action="set-language" data-locale="pt_BR">
+                        <span class="material-symbols-rounded" aria-hidden="true">translate</span>
+                        <span>Português (Brasil)</span>
                         <span class="material-symbols-rounded settings-menu__check" aria-hidden="true">check</span>
                     </button>
                     <div class="settings-menu__separator" role="separator"></div>
                     <button type="button" class="settings-menu__item" role="menuitem" data-action="import-json">
                         <span class="material-symbols-rounded" aria-hidden="true">upload_file</span>
-                        Import JSON
+                        <span data-i18n="importJson">Import JSON</span>
                     </button>
                     <button type="button" class="settings-menu__item" role="menuitem" data-action="export-json">
                         <span class="material-symbols-rounded" aria-hidden="true">download</span>
-                        Export JSON
+                        <span data-i18n="exportJson">Export JSON</span>
                     </button>
                     <div class="settings-menu__separator" role="separator"></div>
                     <button type="button" class="settings-menu__item settings-menu__item--danger" role="menuitem" data-action="delete-all-websites">
                         <span class="material-symbols-rounded" aria-hidden="true">delete_forever</span>
-                        Delete All Websites &amp; Sessions
+                        <span data-i18n="deleteAllWebsites">Delete All Websites &amp; Sessions</span>
                     </button>
                 </div>
                 <input id="import-json-input" class="sr-only" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
             </div>
         </div>
 
+        <button type="button" id="rate-us-btn" class="footer__rate hidden" data-action="rate-us" title="Rate us on the Chrome Web Store" aria-label="Rate us on the Chrome Web Store" data-i18n-title="rateUsAria" data-i18n-aria="rateUsAria">
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span data-i18n="rateUs">Rate us</span>
+        </button>
+
         <p class="footer__credit">
-            <span>© 2025 |</span>
-            <img src="../assets/img/logo-mini-qnr.svg" alt="QNR Logo" class="footer__logo" />
-            <a class="footer__link" href="https://ogisetiawan.github.io" target="_blank" rel="noopener">qnr.dev</a>
+            <span>© 2026 |</span>
+            <a class="footer__link" href="https://www.qnr.web.id/" target="_blank" rel="noopener">
+                <img src="../assets/img/logo.svg" alt="QNR Digital Labs" class="footer__logo" />
+            </a>
         </p>
     </footer>
 
@@ -164,8 +205,8 @@
     <div id="saveModal" class="modal hidden">
         <div class="modal__dialog">
             <div class="modal__header">
-                <h3 class="modal__title">Save Session</h3>
-                <button id="closeSaveModal" type="button" title="Close" aria-label="Close" class="modal__close">
+                <h3 class="modal__title" data-i18n="saveSession">Save Session</h3>
+                <button id="closeSaveModal" type="button" title="Close" aria-label="Close" class="modal__close" data-i18n-title="close" data-i18n-aria="close">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -173,21 +214,21 @@
             </div>
             <div class="modal__body">
                 <div class="form-field">
-                    <label for="websiteUrl" class="form-field__label">Website Address</label>
+                    <label for="websiteUrl" class="form-field__label" data-i18n="websiteAddress">Website Address</label>
                     <input type="url" id="websiteUrl" class="form-field__input" placeholder="https://example.com">
                     <div id="websiteUrlError" class="form-field__error hidden"></div>
                 </div>
                 <div class="form-field">
-                    <label for="sessionName" class="form-field__label">Session Name</label>
-                    <input type="text" id="sessionName" class="form-field__input" placeholder="My Session">
+                    <label for="sessionName" class="form-field__label" data-i18n="sessionName">Session Name</label>
+                    <input type="text" id="sessionName" class="form-field__input" placeholder="My Session" data-i18n-placeholder="sessionNamePlaceholder">
                     <div id="sessionNameError" class="form-field__error hidden"></div>
                 </div>
             </div>
             <div class="modal__footer">
-                <button id="cancelSaveModal" type="button" title="Cancel" class="btn btn--secondary">Cancel</button>
-                <button id="saveSaveModal" type="button" title="Save session" class="btn btn--primary">
+                <button id="cancelSaveModal" type="button" title="Cancel" class="btn btn--secondary" data-i18n-title="cancel" data-i18n="cancel">Cancel</button>
+                <button id="saveSaveModal" type="button" title="Save session" class="btn btn--primary" data-i18n-title="saveSession">
                     <span class="material-symbols-rounded" aria-hidden="true">check</span>
-                    <span>Save</span>
+                    <span data-i18n="save">Save</span>
                 </button>
             </div>
         </div>
@@ -196,8 +237,8 @@
     <div id="renameModal" class="modal hidden">
         <div class="modal__dialog">
             <div class="modal__header">
-                <h3 class="modal__title">Rename Session</h3>
-                <button id="closeRenameModal" type="button" title="Close" aria-label="Close" class="modal__close">
+                <h3 class="modal__title" data-i18n="renameSession">Rename Session</h3>
+                <button id="closeRenameModal" type="button" title="Close" aria-label="Close" class="modal__close" data-i18n-title="close" data-i18n-aria="close">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -205,16 +246,16 @@
             </div>
             <div class="modal__body">
                 <div class="form-field">
-                    <label for="renameSessionName" class="form-field__label">Session Name</label>
-                    <input type="text" id="renameSessionName" class="form-field__input" placeholder="My Session">
+                    <label for="renameSessionName" class="form-field__label" data-i18n="sessionName">Session Name</label>
+                    <input type="text" id="renameSessionName" class="form-field__input" placeholder="My Session" data-i18n-placeholder="sessionNamePlaceholder">
                     <div id="renameNameError" class="form-field__error hidden"></div>
                 </div>
             </div>
             <div class="modal__footer">
-                <button id="cancelRenameModal" type="button" title="Cancel" class="btn btn--secondary">Cancel</button>
-                <button id="confirmRenameModal" type="button" title="Rename session" class="btn btn--primary">
+                <button id="cancelRenameModal" type="button" title="Cancel" class="btn btn--secondary" data-i18n-title="cancel" data-i18n="cancel">Cancel</button>
+                <button id="confirmRenameModal" type="button" title="Rename session" class="btn btn--primary" data-i18n-title="renameSession">
                     <span class="material-symbols-rounded" aria-hidden="true">check</span>
-                    <span>Rename</span>
+                    <span data-i18n="rename">Rename</span>
                 </button>
             </div>
         </div>
@@ -224,7 +265,7 @@
         <div class="modal__dialog">
             <div class="modal__header">
                 <h3 id="deleteModalTitle" class="modal__title">Delete Session</h3>
-                <button id="closeDeleteModal" type="button" title="Close" aria-label="Close" class="modal__close">
+                <button id="closeDeleteModal" type="button" title="Close" aria-label="Close" class="modal__close" data-i18n-title="close" data-i18n-aria="close">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -236,15 +277,15 @@
                 </p>
                 <div id="deleteConfirmationField" class="delete-confirmation hidden">
                     <label for="deleteConfirmationInput" class="form-field__label">
-                        To confirm, type <strong>DELETE ALL</strong>
+                        <span data-i18n="typeToConfirm">To confirm, type</span> <strong>DELETE ALL</strong>
                     </label>
                     <input type="text" id="deleteConfirmationInput" class="form-field__input" placeholder="DELETE ALL" autocomplete="off" spellcheck="false">
-                    <p class="delete-confirmation__hint">This confirmation is case-sensitive.</p>
+                    <p class="delete-confirmation__hint" data-i18n="caseSensitive">This confirmation is case-sensitive.</p>
                 </div>
             </div>
             <div class="modal__footer">
-                <button id="cancelDeleteModal" type="button" title="Cancel" class="btn btn--secondary">Cancel</button>
-                <button id="confirmDeleteModal" type="button" title="Delete session" class="btn btn--primary">
+                <button id="cancelDeleteModal" type="button" title="Cancel" class="btn btn--secondary" data-i18n-title="cancel" data-i18n="cancel">Cancel</button>
+                <button id="confirmDeleteModal" type="button" title="Delete session" class="btn btn--primary" data-i18n-title="deleteSession">
                     <span class="material-symbols-rounded" aria-hidden="true">delete</span>
                     <span>Delete</span>
                 </button>

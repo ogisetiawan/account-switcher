@@ -9,6 +9,7 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 const popupSrc = path.join(rootDir, "src", "popup");
 const assetsDir = path.join(rootDir, "src", "assets");
+const localesDir = path.join(rootDir, "src", "_locales");
 
 const distDir = path.join(rootDir, "dist");
 const popupDist = path.join(distDir, "popup");
@@ -74,6 +75,13 @@ try {
   await cp(assetsDir, path.join(distDir, "assets"), { recursive: true });
 } catch {
   console.log("⚠️ No assets directory found");
+}
+
+// Copy locale files for store listing and browser UI language
+try {
+  await cp(localesDir, path.join(distDir, "_locales"), { recursive: true });
+} catch {
+  console.log("⚠️ No _locales directory found");
 }
 
 console.log("✅ Chrome build complete! Extension files are in ./dist/");

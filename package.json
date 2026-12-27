@@ -1,6 +1,6 @@
 {
   "name": "account-switcher",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "author": "ogisetiawan",
   "main": "dist/background.js",
   "devDependencies": {
@@ -20,7 +20,7 @@
     "webpack": "^5.90.0",
     "webpack-cli": "^5.1.0"
   },
-  "description": "Browser extension for switching accounts",
+  "description": "Save and switch multiple website accounts in one click. Local multi-account session manager for Browser Extensions.",
   "keywords": [
     "extension",
     "session",
