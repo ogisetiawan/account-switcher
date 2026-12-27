@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Account Switcher - Multi Account & Session Manager",
+    "description": "Extension name shown in the browser and web store"
+  },
+  "extDescription": {
+    "message": "Save and switch multiple website accounts in one click. Local multi-account session manager for Browser Extensions.",
+    "description": "Short extension description for the store and extensions page"
+  }
+}
