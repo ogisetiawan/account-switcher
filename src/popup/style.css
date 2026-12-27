@@ -300,19 +300,28 @@ a {
 }
 
 .footer__logo {
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-top: 0.125rem;
+  display: block;
+  width: auto;
+  height: 1.125rem;
+}
+
+:root[data-theme="dark"] .footer__logo {
+  filter: brightness(0) invert(0.88);
 }
 
 .footer__link {
-  color: var(--primary-color);
-  font-weight: 600;
-  transition: color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
 }
 
-.footer__link:hover {
-  color: #c2410c;
+.footer__link:hover .footer__logo {
+  opacity: 0.8;
+}
+
+.footer__link:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 /* Header */

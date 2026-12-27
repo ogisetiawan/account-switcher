@@ -79,10 +79,10 @@ class PopupController {
   private static readonly DELETE_ALL_CONFIRMATION = "DELETE ALL";
 
   private static readonly HELP_URLS: Record<string, string> = {
-    "getting-started": "https://ogisetiawan.github.io/account-switcher/#how-it-works",
-    faq: "https://ogisetiawan.github.io/account-switcher/#faq",
-    changelog: "https://ogisetiawan.github.io/account-switcher/#changelog",
-    privacy: "https://ogisetiawan.github.io/account-switcher/privacy-policy.html",
+    "getting-started": "https://www.qnr.web.id/labs/account-switcher/how-to-use",
+    faq: "https://www.qnr.web.id/labs/account-switcher/faq",
+    changelog: "https://www.qnr.web.id/labs/account-switcher/changelog",
+    privacy: "https://www.qnr.web.id/labs/account-switcher/privacy",
   };
 
   constructor() {
