@@ -1,5 +1,5 @@
 {
-  "current_version": "2.2.0",
+  "current_version": "2.3.0",
   "active_features": [
     {
       "name": "Save session",
@@ -52,13 +52,32 @@
     {
       "name": "Chrome & Firefox",
       "detail": "Manifest V3, cross-browser build"
+    },
+    {
+      "name": "Multi-language UI",
+      "detail": "English, Indonesian, Chinese, Russian, Spanish, and Portuguese (Brazil)"
+    },
+    {
+      "name": "Rate us",
+      "detail": "Chrome Web Store prompt after successful session switches"
     }
   ],
   "releases": [
     {
+      "version": "2.3.0",
+      "date": "December 2026",
+      "label": "Latest",
+      "title": "Localization, store feedback & branding",
+      "notes": [
+        "Popup internationalization with six languages and saved language preference",
+        "Rate us prompt on Chrome after repeated successful session switches",
+        "Updated branding assets, help URLs, and QNR Digital Labs footer links"
+      ]
+    },
+    {
       "version": "2.2.0",
       "date": "July 2026",
-      "label": "Latest",
+      "label": null,
       "title": "Session sync, support tools & personalization",
       "notes": [
         "Synchronize active session data after re-login or authentication refresh",
